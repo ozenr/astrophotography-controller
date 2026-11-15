@@ -7,8 +7,7 @@
 // Exceptions Called From Vector Table
 void reset_handler(void);
 void default_handler(void) {
-  while (1)
-    ;
+  while (1);
 }
 
 // exception handlers for vector table
@@ -23,7 +22,7 @@ void usage_fault_handler(void) __attribute__((weak, alias("default_handler")));
 void svcall_handler(void) __attribute__((weak, alias("default_handler")));
 void debug_monitor_handler(void) __attribute__((weak, alias("default_handler")));
 void pendsv_handler(void) __attribute__((weak, alias("default_handler")));
-void systick(void) __attribute__((weak, alias("default_handler")));
+void systick_handler(void) __attribute__((weak, alias("default_handler")));
 void irq_handler(void) __attribute__((weak, alias("default_handler")));
 
 // Vector Table
@@ -42,7 +41,7 @@ uint32_t isr_vector[] __attribute__((section(".isr_vector"))) = {
     (uint32_t)&debug_monitor_handler,
     0,
     (uint32_t)&pendsv_handler,
-    (uint32_t)&systick,
+    (uint32_t)&systick_handler,
     (uint32_t)&irq_handler
 };
 

@@ -19,6 +19,13 @@ $(TARGET): $(COMMON_OBJS)
 %.o: %.c
 	$(CC) $(AFLAGS) $(CPPFLAGS) -c $< -o $@
 
+# Flash Command with OpenOCD
+PROGRAMMER := openocd
+FFLAGS := -f interface/stlink.cfg -f target/stm32f4x.cfg -c "program $(TARGET) verify reset exit"
+	
+flash:
+	$(PROGRAMMER) $(FFLAGS)
+
 .PHONY: clean
 clean:
 	rm -f $(TARGET) $(COMMON_OBJS)
