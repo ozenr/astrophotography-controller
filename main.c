@@ -14,7 +14,7 @@ int main(void) {
   GPIOA->MODER &= ~GPIO_MODER_MODER5;
   GPIOA->MODER |= GPIO_MODER_MODER5_0;
 
-  // do two dummy reads
+  // do two dummy reads for stm32f4 errata
   volatile uint32_t dummy_read;
   dummy_read = RCC->AHB1ENR;
   dummy_read = RCC->AHB1ENR;
@@ -26,4 +26,48 @@ int main(void) {
   }
 
   return 0;
+}
+
+// Clock Configuration
+void clock_init() {
+  RCC->APB1ENR |= RCC_APB1ENR_PWREN;
+  volatile uint32_t dummy;
+  dummy = RCC->APB1ENR;
+  dummy = RCC->APB1ENR;
+
+  // Set Voltage Scale to 2
+  PWR->CR &= ~PWR_CR_VOS;
+  PWR->CR |= PWR_CR_VOS_1;
+
+  // Configure Flash Controller to Integrate Latency
+  //  caused by increasing frequency of system clock
+  //  60 < HCLK <= 84 -> for 2.7V - 3.6V according to STM32 reference manual
+  FLASH->ACR |= FLASH_ACR_LATENCY_2WS;
+
+  // Configure PLL with HSE
+  RCC->PLLCFGR |= RCC_PLLCFGR_PLLSRC;
+  RCC->CR |= RCC_CR_HSEBYP;
+  RCC->CR |=RCC_CR_HSEON;
+
+  // Wait for HSE Oscillator to be Ready
+  while (!(RCC->CR & RCC_CR_HSERDY)) {
+  }
+
+  // Disable and Clear PLL
+  RCC->CR &= ~(RCC_CR_PLLON);
+  RCC->PLLCFGR &= ~(RCC_PLLCFGR_PLLM | RCC_PLLCFGR_PLLN | RCC_PLLCFGR_PLLP | RCC_PLLCFGR);
+
+  // Configure PLL and APB Prescalers
+  RCC->PLLCFGR |= ((4U << RCC_PLLCFGR_PLLM_Pos) | (168U << RCC_PLLCFGR_PLLN_Pos) | (4U << RCC_PLLCFGR_PLLP_Pos));
+  RCC->CFGR |= (0b100 << RCC_CFGR_PPRE1); // APB1, 0b100 = divided by 2, no need to change prescaler for APB2
+
+  // Enable PLL
+  RCC->CR |= RCC_CR_PLLON;
+  while (!(RCC->CR & RCC_CR_PLLRDY)) {
+  }
+
+  // Use PLL for Syystem Clock
+  RCC->CFGR |= RCC_CFGR_SW_1;
+  while(!(RCC->CFGR & RCC_CFGR_SWS_PLL)) {
+  }
 }
