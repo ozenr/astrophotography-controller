@@ -22,7 +22,8 @@ int main(void) {
   // Get Output
   while (1) {
     GPIOA->ODR ^= LED_PIN;
-    for (uint32_t i = 0; i < 1000000; ++i);
+    for (uint32_t i = 0; i < 1000000; ++i)
+      ;
   }
 
   return 0;
@@ -47,7 +48,7 @@ void clock_init() {
   // Configure PLL with HSE
   RCC->PLLCFGR |= RCC_PLLCFGR_PLLSRC;
   RCC->CR |= RCC_CR_HSEBYP;
-  RCC->CR |=RCC_CR_HSEON;
+  RCC->CR |= RCC_CR_HSEON;
 
   // Wait for HSE Oscillator to be Ready
   while (!(RCC->CR & RCC_CR_HSERDY)) {
@@ -55,19 +56,25 @@ void clock_init() {
 
   // Disable and Clear PLL
   RCC->CR &= ~(RCC_CR_PLLON);
-  RCC->PLLCFGR &= ~(RCC_PLLCFGR_PLLM | RCC_PLLCFGR_PLLN | RCC_PLLCFGR_PLLP | RCC_PLLCFGR);
+  RCC->PLLCFGR &=
+      ~(RCC_PLLCFGR_PLLM | RCC_PLLCFGR_PLLN | RCC_PLLCFGR_PLLP | RCC_PLLSRC);
 
   // Configure PLL and APB Prescalers
-  RCC->PLLCFGR |= ((4U << RCC_PLLCFGR_PLLM_Pos) | (168U << RCC_PLLCFGR_PLLN_Pos) | (4U << RCC_PLLCFGR_PLLP_Pos));
-  RCC->CFGR |= (0b100 << RCC_CFGR_PPRE1); // APB1, 0b100 = divided by 2, no need to change prescaler for APB2
+  RCC->PLLCFGR |=
+      ((4U << RCC_PLLCFGR_PLLM_Pos) | (168U << RCC_PLLCFGR_PLLN_Pos) |
+       (1U << RCC_PLLCFGR_PLLP_Pos));
+  RCC->CFGR |=
+      (0b100 << RCC_CFGR_PPRE1_Pos); // APB1, 0b100 = divided by 2, no need
+                                     // to change prescaler for APB2
 
   // Enable PLL
   RCC->CR |= RCC_CR_PLLON;
   while (!(RCC->CR & RCC_CR_PLLRDY)) {
   }
 
-  // Use PLL for Syystem Clock
+  // Use PLL for System Clock
+  RCC->CFGR &= ~RCC_CFGR_SW;
   RCC->CFGR |= RCC_CFGR_SW_1;
-  while(!(RCC->CFGR & RCC_CFGR_SWS_PLL)) {
+  while ((RCC->CFGR & RCC_CFGR_SWS) != RCC_CFGR_SWS_PLL) {
   }
 }
