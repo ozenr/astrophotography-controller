@@ -2,11 +2,19 @@
 #define UART_H
 
 /* Standard Libraries */
-#include <stdint.h>
 #include <stdbool.h>
+#include <stdint.h>
 
 /* Internal Libraries */
 #include <stm32f4xx.h>
+
+// UART Status Returns
+typedef enum {
+  UART_OK,
+  UART_FAILED,
+  UART_BUSY,
+  UART_INVALID_ARGS
+} uart_status_t;
 
 // Accepted Uart Baud Rates
 typedef enum {
@@ -33,7 +41,7 @@ typedef enum {
 // UART Configuration
 typedef struct {
   uint32_t f_pclk;
-  bool duplex_cfg;              // true = half duplex, false = full duplex
+  bool duplex_cfg; // true = half duplex, false = full duplex
   uart_baud_rate_t baud_rate;
   uart_parity_t parity_cfg;
   uart_stop_bit_t sb_cfg;
@@ -42,8 +50,10 @@ typedef struct {
 /*
 @brief Initializes UART
 */
-void uart_init(USART_TypeDef *usart_regs, const uart_config_t *usart_config);
-uint8_t uart_read(USART_TypeDef *usart_regs);
-void uart_write(USART_TypeDef *usart_regs, uint8_t data);
+uart_status_t uart_init(USART_TypeDef *usart_regs,
+                        const uart_config_t *usart_config);
+uart_status_t uart_read(USART_TypeDef *usart_regs, uint8_t *buf, const size_t len);
+uart_status_t uart_write(USART_TypeDef *usart_regs, uint8_t *buf,
+                         const size_t len);
 
 #endif

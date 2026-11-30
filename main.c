@@ -78,3 +78,4 @@ void clock_init() {
   while ((RCC->CFGR & RCC_CFGR_SWS) != RCC_CFGR_SWS_PLL) {
   }
 }
+
