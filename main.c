@@ -57,7 +57,7 @@ void clock_init() {
   // Disable and Clear PLL
   RCC->CR &= ~(RCC_CR_PLLON);
   RCC->PLLCFGR &=
-      ~(RCC_PLLCFGR_PLLM | RCC_PLLCFGR_PLLN | RCC_PLLCFGR_PLLP | RCC_PLLSRC);
+      ~(RCC_PLLCFGR_PLLM | RCC_PLLCFGR_PLLN | RCC_PLLCFGR_PLLP | RCC_PLLCFGR_PLLSRC);
 
   // Configure PLL and APB Prescalers
   RCC->PLLCFGR |=
@@ -78,4 +78,3 @@ void clock_init() {
   while ((RCC->CFGR & RCC_CFGR_SWS) != RCC_CFGR_SWS_PLL) {
   }
 }
-
