@@ -1,0 +1,26 @@
+#include "i2c.h"
+
+i2c_status_t i2c_init(I2C_TypeDef *i2c, const i2c_configuration_t *config) {
+  if (!i2c || !config) {
+    return I2C_INVALID_ARGS;
+  }
+
+  // Enable Specific Peripheral
+  if (i2c == I2C1) {
+    RCC->APB1ENR |= RCC_APB1ENR_I2C1EN;
+  } else if (i2c == I2C2) {
+    RCC->APB1ENR |= RCC_APB1ENR_I2C2EN;
+  } else if (i2c == I2C3) {
+    RCC->APB1ENR |= RCC_APB1ENR_I2C3EN;
+  } else {
+    return I2C_INVALID_ARGS;
+  }
+
+  // Clock Configuration
+  
+
+}
+
+i2c_status_t i2c_write(I2C_TypeDef *i2c, uint8_t *buf, const size_t len) {}
+
+i2c_status_t i2c_read(I2C_TypeDef *i2c, uint8_t *buf, const size_t len) {}

@@ -4,9 +4,10 @@
 /* Standard Libraries */
 #include <stdbool.h>
 #include <stdint.h>
+#include <stddef.h>
 
 /* Internal Libraries */
-#include <stm32f4xx.h>
+#include "stm32f4xx.h"
 
 // UART Status Returns
 typedef enum {
@@ -50,10 +51,9 @@ typedef struct {
 /*
 @brief Initializes UART
 */
-uart_status_t uart_init(USART_TypeDef *usart_regs,
+uart_status_t uart_init(USART_TypeDef *usart,
                         const uart_config_t *usart_config);
-uart_status_t uart_read(USART_TypeDef *usart_regs, uint8_t *buf, const size_t len);
-uart_status_t uart_write(USART_TypeDef *usart_regs, uint8_t *buf,
-                         const size_t len);
+uart_status_t uart_read(USART_TypeDef *usart, uint8_t *buf, const size_t len);
+uart_status_t uart_write(USART_TypeDef *usart, uint8_t *buf, const size_t len);
 
 #endif
