@@ -79,7 +79,7 @@ uart_status_t uart_write(USART_TypeDef *usart, uint8_t *buf,
   return UART_OK;
 }
 
-uart_status_t read(USART_TypeDef *usart, uint8_t *buf, const size_t len) {
+uart_status_t uart_read(USART_TypeDef *usart, uint8_t *buf, const size_t len) {
   if (!usart || !buf) {
     return UART_INVALID_ARGS;
   }
