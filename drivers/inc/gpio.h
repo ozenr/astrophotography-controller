@@ -2,8 +2,8 @@
 #define GPIO_H
 
 /* Standard Libraries */
-#include <stdint.h>
 #include <stddef.h>
+#include <stdint.h>
 
 /* STM32F4 */
 #include "stm32f4xx.h"
@@ -16,19 +16,56 @@ typedef enum {
 } gpio_status_t;
 
 typedef enum {
-  GPIO_MODE_INPUT,
-  GPIO_MODE_OUTPUT
-  GPIO_MODE_ALTERNATE,
-  GPIO_MODE_ANALOG
-} gpio_mode_t;
+  GPIO_MODER_INPUT = 0x00U,
+  GPIO_MODER_OUTPUT = 0x01U,
+  GPIO_MODER_ALTERNATE = 0x02U,
+  GPIO_MODER_ANALOG = 0x03U
+} gpio_moder_t;
 
 typedef enum {
-  GPIO_OTYPE_PUSHPULL,
-  GPIO_OTYPE_OPENDRAIN
+  GPIO_AF0 = 0x00U,
+  GPIO_AF1 = 0x01U,
+  GPIO_AF2 = 0x02U,
+  GPIO_AF3 = 0x03U,
+  GPIO_AF4 = 0x04U,
+  GPIO_AF5 = 0x05U,
+  GPIO_AF6 = 0x06U,
+  GPIO_AF7 = 0x07U,
+  GPIO_AF8 = 0x08U,
+  GPIO_AF9 = 0x09U,
+  GPIO_AF10 = 0x0AU,
+  GPIO_AF11 = 0x0BU,
+  GPIO_AF12 = 0x0CU,
+  GPIO_AF13 = 0x0DU,
+  GPIO_AF14 = 0x0EU,
+  GPIO_AF15 = 0x0FU
+} gpio_afr_t;
+
+typedef enum {
+  GPIO_OTYPE_PUSHPULL = 0x0U,
+  GPIO_OTYPE_OPENDRAIN = 0x1U
 } gpio_otype_t;
 
+typedef enum {
+  GPIO_LOW_SPEED = 0x00U,
+  GPIO_MED_SPEED = 0x01U,
+  GPIO_HIGH_SPEED = 0x02U,
+  GPIO_VERY_HIGH_SPEED = 0x03U
+} gpio_ospeed_t;
+
+typedef enum {
+  GPIO_PUPDR_NONE = 0x00U,
+  GPIO_PUPDR_PULLUP = 0x01U,
+  GPIO_PUPDR_PULLDOWN = 0x02U,
+} gpio_pupdr_t;
+
 typedef struct {
-  uint8_t gpio_pin;
+  uint32_t gpio_pin_num;
+  gpio_moder_t function_mode;
+  gpio_afr_t function_selection;
+  gpio_otype_t output_mode;
+  gpio_ospeed_t output_speed;
+  gpio_pupdr_t pupdr_mode;
 } gpio_config_t;
 
 gpio_status_t gpio_init(GPIO_TypeDef *gpio, const gpio_config_t *gpio_config);
