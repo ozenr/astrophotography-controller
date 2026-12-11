@@ -23,9 +23,15 @@ gpio_status_t gpio_init(GPIO_TypeDef *gpio, const gpio_config_t *gpio_config) {
     return GPIO_INVALID_ARGS;
   }
 
-
   // Configure GPIO Peripheral
-  gpio 
+  uint32_t pin = gpio_config->gpio_pin_num;
+  uint32_t moder_shift = pin * 2U;
+  gpio->MODER &= ~(0x3U << moder_shift);
+  gpio->MODER |= ((gpio_config->function_mode & 0x3U) << moder_shift);
+
+  uint32_t otyper_shift = pin * 1U;
+  gpio->OTYPER &= ~(otyper_shift);
+  gpio->OTYPER |= (gpio_config->output_mode << otyper_shift);
 
   return GPIO_OK;
 }

@@ -42,9 +42,9 @@ typedef enum {
 } gpio_afr_t;
 
 typedef enum {
-  GPIO_OTYPE_PUSHPULL = 0x0U,
-  GPIO_OTYPE_OPENDRAIN = 0x1U
-} gpio_otype_t;
+  GPIO_OTYPER_PUSHPULL = 0x0U,
+  GPIO_OTYPER_OPENDRAIN = 0x1U
+} gpio_otyper_t;
 
 typedef enum {
   GPIO_LOW_SPEED = 0x00U,
@@ -63,7 +63,7 @@ typedef struct {
   uint32_t gpio_pin_num;
   gpio_moder_t function_mode;
   gpio_afr_t function_selection;
-  gpio_otype_t output_mode;
+  gpio_otyper_t output_mode;
   gpio_ospeed_t output_speed;
   gpio_pupdr_t pupdr_mode;
 } gpio_config_t;
