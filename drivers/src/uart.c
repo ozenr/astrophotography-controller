@@ -15,6 +15,11 @@ uart_status_t uart_init(USART_TypeDef *usart,
     return UART_INVALID_ARGS;
   }
 
+  // Build and Enable GPIO
+  gpio_config_t uart_pin_cfg = {
+    .function_mode = GPIO_
+  }
+
   // Enable Specific USART Peripheral
   if (usart == USART1) {
     RCC->APB2ENR |= RCC_APB2ENR_USART1EN;

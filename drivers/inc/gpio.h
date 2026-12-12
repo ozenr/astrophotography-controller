@@ -2,6 +2,7 @@
 #define GPIO_H
 
 /* Standard Libraries */
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -10,9 +11,7 @@
 
 typedef enum {
   GPIO_OK,
-  GPIO_FAILED,
   GPIO_INVALID_ARGS,
-  GPIO_BUSY
 } gpio_status_t;
 
 typedef enum {
@@ -59,8 +58,8 @@ typedef enum {
   GPIO_PUPDR_PULLDOWN = 0x02U,
 } gpio_pupdr_t;
 
+/* Gpio Configuration for Driver*/
 typedef struct {
-  uint32_t gpio_pin_num;
   gpio_moder_t function_mode;
   gpio_afr_t function_selection;
   gpio_otyper_t output_mode;
@@ -68,8 +67,16 @@ typedef struct {
   gpio_pupdr_t pupdr_mode;
 } gpio_config_t;
 
-gpio_status_t gpio_init(GPIO_TypeDef *gpio, const gpio_config_t *gpio_config);
-gpio_status_t gpio_out(GPIO_TypeDef *gpio);
-gpio_status_t gpio_in(GPIO_TypeDef *gpio, uint32_t *val);
+/* Gpio Pin Configuration for Alternate Functions (I2C, UART in this case) */
+typedef struct {
+  GPIO_TypeDef *port;
+  uint32_t pin;
+  gpio_afr_t af;
+} gpio_pin_t;
+
+gpio_status_t gpio_init(GPIO_TypeDef *gpio, const gpio_config_t *gpio_config,
+                        uint32_t pin);
+gpio_status_t gpio_out(GPIO_TypeDef *gpio, uint32_t pin, bool state);
+gpio_status_t gpio_in(GPIO_TypeDef *gpio, uint32_t pin, bool *state);
 
 #endif

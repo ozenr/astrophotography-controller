@@ -3,10 +3,11 @@
 
 /* Standard Libraries */
 #include <stdbool.h>
-#include <stdint.h>
 #include <stddef.h>
+#include <stdint.h>
 
 /* Internal Libraries */
+#include "gpio.h"
 #include "stm32f4xx.h"
 
 // UART Status Returns
@@ -41,6 +42,8 @@ typedef enum {
 
 // UART Configuration
 typedef struct {
+  gpio_pin_t tx;
+  gpio_pin_t rx;
   uint32_t f_pclk;
   bool duplex_cfg; // true = half duplex, false = full duplex
   uart_baud_rate_t baud_rate;

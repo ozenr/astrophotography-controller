@@ -1,12 +1,15 @@
 /* Header */
 #include "gpio.h"
 
-gpio_status_t gpio_init(GPIO_TypeDef *gpio, const gpio_config_t *gpio_config) {
+/* Standard C Libraries */
+
+gpio_status_t gpio_init(GPIO_TypeDef *gpio, const gpio_config_t *gpio_config,
+                        uint32_t pin) {
   if (!gpio || !gpio_config) {
     return GPIO_INVALID_ARGS;
   }
 
-  // Enable GPIO Peripheral
+  // Enable GPIO Peripheral Clock
   if (gpio == GPIOA) {
     RCC->AHB1ENR |= RCC_AHB1ENR_GPIOAEN;
   } else if (gpio == GPIOB) {
@@ -23,18 +26,18 @@ gpio_status_t gpio_init(GPIO_TypeDef *gpio, const gpio_config_t *gpio_config) {
     return GPIO_INVALID_ARGS;
   }
 
-  /* Configure GPIO Peripheral */ 
+  /* Configure GPIO Peripheral */
 
   // GPIO MODE
-  uint32_t pin = gpio_config->gpio_pin_num;
   uint32_t moder_shift = pin * 2U;
   gpio->MODER &= ~(0x3U << moder_shift);
   gpio->MODER |= ((gpio_config->function_mode & 0x3U) << moder_shift);
 
   // configure AFR if alternate function
   if (gpio_config->function_mode == GPIO_MODER_ALTERNATE) {
-    bool afr_reg = (pin < 8U);
-    uint32_t afr_shift = afr_reg ? pin * 4U : ((pin - 8U) * 4U);
+    // determine if AFRL or AFRH
+    bool afr_reg = (pin >= 8U);
+    uint32_t afr_shift = afr_reg ? ((pin - 8U) * 4U) : (pin * 4U);
     gpio->AFR[afr_reg] &= ~(0xFU << afr_shift);
     gpio->AFR[afr_reg] |= ((gpio_config->function_selection) << afr_shift);
   }
@@ -57,22 +60,27 @@ gpio_status_t gpio_init(GPIO_TypeDef *gpio, const gpio_config_t *gpio_config) {
   return GPIO_OK;
 }
 
-gpio_status_t gpio_out(GPIO_TypeDef *gpio) { 
+gpio_status_t gpio_out(GPIO_TypeDef *gpio, uint32_t pin, bool state) {
   if (!gpio) {
     return GPIO_INVALID_ARGS;
   }
 
-  // Set through BSSR
+  // Set Corresponding ODR HIGH / LOW
+  if (state) {
+    gpio->BSRR = (0x1U << pin);
+  } else {
+    gpio->BSRR = (0x1U << (pin + 16U));
+  }
 
-  return GPIO_OK; 
+  return GPIO_OK;
 }
 
-gpio_status_t gpio_in(GPIO_TypeDef *gpio, uint32_t *val) { 
-  if (!gpio || !val) {
+gpio_status_t gpio_in(GPIO_TypeDef *gpio, uint32_t pin, bool *state) {
+  if (!gpio || !state) {
     return GPIO_INVALID_ARGS;
   }
 
-  // Get through IDR
-
-  return GPIO_OK; 
+  // Get Status on Corresponding IDR
+  *state = (gpio->IDR & (0x1U << pin));
+  return GPIO_OK;
 }
