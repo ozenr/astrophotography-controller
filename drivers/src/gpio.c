@@ -23,19 +23,56 @@ gpio_status_t gpio_init(GPIO_TypeDef *gpio, const gpio_config_t *gpio_config) {
     return GPIO_INVALID_ARGS;
   }
 
-  // Configure GPIO Peripheral
+  /* Configure GPIO Peripheral */ 
+
+  // GPIO MODE
   uint32_t pin = gpio_config->gpio_pin_num;
   uint32_t moder_shift = pin * 2U;
   gpio->MODER &= ~(0x3U << moder_shift);
   gpio->MODER |= ((gpio_config->function_mode & 0x3U) << moder_shift);
 
+  // configure AFR if alternate function
+  if (gpio_config->function_mode == GPIO_MODER_ALTERNATE) {
+    bool afr_reg = (pin < 8U);
+    uint32_t afr_shift = afr_reg ? pin * 4U : ((pin - 8U) * 4U);
+    gpio->AFR[afr_reg] &= ~(0xFU << afr_shift);
+    gpio->AFR[afr_reg] |= ((gpio_config->function_selection) << afr_shift);
+  }
+
+  // OUTPUT TYPE
   uint32_t otyper_shift = pin * 1U;
-  gpio->OTYPER &= ~(otyper_shift);
+  gpio->OTYPER &= ~(0x1U << otyper_shift);
   gpio->OTYPER |= (gpio_config->output_mode << otyper_shift);
+
+  // OUTPUT SPEED
+  uint32_t ospeed_shift = pin * 2U;
+  gpio->OSPEEDR &= ~(0x3U << ospeed_shift);
+  gpio->OSPEEDR |= ((gpio_config->output_speed) << ospeed_shift);
+
+  // PULL-UP / PULL DOWN
+  uint32_t pupdr_shift = pin * 2U;
+  gpio->PUPDR &= ~(0x3U << pupdr_shift);
+  gpio->PUPDR |= ((gpio_config->pupdr_mode) << pupdr_shift);
 
   return GPIO_OK;
 }
 
-gpio_status_t gpio_write(GPIO_TypeDef *gpio) { return GPIO_OK; }
+gpio_status_t gpio_out(GPIO_TypeDef *gpio) { 
+  if (!gpio) {
+    return GPIO_INVALID_ARGS;
+  }
 
-gpio_status_t gpio_read(GPIO_TypeDef *gpio) { return GPIO_OK; }
+  // Set through BSSR
+
+  return GPIO_OK; 
+}
+
+gpio_status_t gpio_in(GPIO_TypeDef *gpio, uint32_t *val) { 
+  if (!gpio || !val) {
+    return GPIO_INVALID_ARGS;
+  }
+
+  // Get through IDR
+
+  return GPIO_OK; 
+}

@@ -69,7 +69,7 @@ typedef struct {
 } gpio_config_t;
 
 gpio_status_t gpio_init(GPIO_TypeDef *gpio, const gpio_config_t *gpio_config);
-gpio_status_t gpio_write(GPIO_TypeDef *gpio);
-gpio_status_t gpio_read(GPIO_TypeDef *gpio);
+gpio_status_t gpio_out(GPIO_TypeDef *gpio);
+gpio_status_t gpio_in(GPIO_TypeDef *gpio, uint32_t *val);
 
 #endif
