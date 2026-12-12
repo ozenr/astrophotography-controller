@@ -11,6 +11,7 @@
 
 typedef enum {
   GPIO_OK,
+  GPIO_FAILED,
   GPIO_INVALID_ARGS,
 } gpio_status_t;
 
@@ -46,10 +47,10 @@ typedef enum {
 } gpio_otyper_t;
 
 typedef enum {
-  GPIO_LOW_SPEED = 0x00U,
-  GPIO_MED_SPEED = 0x01U,
-  GPIO_HIGH_SPEED = 0x02U,
-  GPIO_VERY_HIGH_SPEED = 0x03U
+  GPIO_OSPEED_LOW_SPEED = 0x00U,
+  GPIO_OSPEED_MED_SPEED = 0x01U,
+  GPIO_OSPEED_HIGH_SPEED = 0x02U,
+  GPIO_OSPEED_VERYHIGH_SPEED = 0x03U
 } gpio_ospeed_t;
 
 typedef enum {

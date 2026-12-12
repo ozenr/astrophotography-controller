@@ -17,8 +17,12 @@ uart_status_t uart_init(USART_TypeDef *usart,
 
   // Build and Enable GPIO
   gpio_config_t uart_pin_cfg = {
-    .function_mode = GPIO_
-  }
+      .function_mode = GPIO_MODER_ALTERNATE,
+      .function_selection = uart_config->tx.af,
+      .output_mode = GPIO_OTYPER_PUSHPULL,
+      .output_speed = GPIO_OSPEED_LOW_SPEED,
+      .pupdr_mode = GPIO_PUPDR_NONE,
+  };
 
   // Enable Specific USART Peripheral
   if (usart == USART1) {
@@ -37,12 +41,34 @@ uart_status_t uart_init(USART_TypeDef *usart,
   usart->CR1 &= ~(USART_CR1_TE);
 
   // Load Uart Settings onto Control Register
-  usart->BRR =
-      calculate_baudrate(uart_config->f_pclk, uart_config->baud_rate);
+  usart->BRR = calculate_baudrate(uart_config->f_pclk, uart_config->baud_rate);
   usart->CR1 |= uart_config->parity_cfg;
   usart->CR2 |= uart_config->sb_cfg;
+
+  // Initialize GPIO based on HALF / FULL DUPLEX
   if (uart_config->duplex_cfg) {
+    uart_pin_cfg.output_mode = GPIO_OTYPER_OPENDRAIN;
+    uart_pin_cfg.pupdr_mode = GPIO_PUPDR_PULLUP;
+    if (gpio_init(uart_config->tx.port, &uart_pin_cfg, uart_config->tx.pin) !=
+        GPIO_OK) {
+      return UART_FAILED;
+    }
+
     usart->CR3 |= USART_CR3_HDSEL;
+  } else {
+    // Initialize Full Duplex
+    if (gpio_init(uart_config->tx.port, &uart_pin_cfg, uart_config->tx.pin) !=
+        GPIO_OK) {
+      return UART_FAILED;
+    }
+
+    // reconfigure for rx
+    uart_pin_cfg.function_selection = uart_config->rx.af;
+    uart_pin_cfg.pupdr_mode = GPIO_PUPDR_PULLUP;
+    if (gpio_init(uart_config->rx.port, &uart_pin_cfg, uart_config->rx.pin) !=
+        GPIO_OK) {
+      return UART_FAILED;
+    }
   }
 
   // Make Sure In Asynch Mode
@@ -56,8 +82,7 @@ uart_status_t uart_init(USART_TypeDef *usart,
   return UART_OK;
 }
 
-uart_status_t uart_write(USART_TypeDef *usart, uint8_t *buf,
-                         const size_t len) {
+uart_status_t uart_write(USART_TypeDef *usart, uint8_t *buf, const size_t len) {
   // Error Check Arguments
   if (!usart || !buf) {
     return UART_INVALID_ARGS;
