@@ -16,13 +16,11 @@ uart_status_t uart_init(USART_TypeDef *usart,
   }
 
   // Build and Enable GPIO
-  gpio_config_t uart_pin_cfg = {
-      .function_mode = GPIO_MODER_ALTERNATE,
-      .function_selection = uart_config->tx.af,
-      .output_mode = GPIO_OTYPER_PUSHPULL,
-      .output_speed = GPIO_OSPEED_LOW_SPEED,
-      .pupdr_mode = GPIO_PUPDR_NONE,
-  };
+  gpio_config_t uart_pin_cfg = {.function_mode = GPIO_MODER_ALTERNATE,
+                                .function_selection = uart_config->tx.af,
+                                .output_mode = GPIO_OTYPER_PUSHPULL,
+                                .output_speed = GPIO_OSPEED_LOW_SPEED,
+                                .pupdr_mode = GPIO_PUPDR_NONE};
 
   // Enable Specific USART Peripheral
   if (usart == USART1) {
