@@ -18,7 +18,10 @@ i2c_status_t i2c_init(I2C_TypeDef *i2c, const i2c_configuration_t *config) {
 
   // Clock Configuration
   
-
+  
+  // Enable Peripheral
+  i2c->CR1 &= ~(I2C_CR1_PE);
+  i2c->CR1 |= I2C_CR1_PE;
 }
 
 i2c_status_t i2c_write(I2C_TypeDef *i2c, uint8_t *buf, const size_t len) {}

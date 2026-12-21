@@ -9,12 +9,17 @@
 #include "gpio.h"
 #include "stm32f4xx.h"
 
-typedef enum { filler } i2c_clk_t;
+typedef enum { 
+  I2C_SM,
+  I2C_FM,
+} i2c_clk_t;
 
 typedef enum { I2C_OK, I2C_FAILED, I2C_BUSY, I2C_INVALID_ARGS } i2c_status_t;
 
 typedef struct {
-  i2c_clk_t
+  i2c_clk_t clk_freq;
+  gpio_pin_t sda;
+  gpio_pin_t scl;
 } i2c_configuration_t;
 
 i2c_status_t i2c_init(I2C_TypeDef *i2c, const i2c_configuration_t *config);
