@@ -1,5 +1,17 @@
 #include "i2c.h"
 
+static uint8_t calculate_freq(uint32_t pclk_mhz) {
+  uint8_t freq;
+
+  return freq;
+}
+
+static uint16_t calculate_ccr(const i2c_configuration_t *config) {
+  uint16_t ccr;
+
+  return ccr;
+}
+
 i2c_status_t i2c_init(I2C_TypeDef *i2c, const i2c_configuration_t *config) {
   if (!i2c || !config) {
     return I2C_INVALID_ARGS;
