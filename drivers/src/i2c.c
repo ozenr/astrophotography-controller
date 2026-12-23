@@ -1,15 +1,12 @@
 #include "i2c.h"
 
-static uint8_t calculate_freq(uint32_t pclk_mhz) {
-  uint8_t freq;
+static i2c_status_t calculate_ccr(uint32_t *ccr,
+                                  const i2c_configuration_t *config) {
+  if (!ccr || !config) {
+    return I2C_INVALID_ARGS;
+  }
 
-  return freq;
-}
-
-static uint16_t calculate_ccr(const i2c_configuration_t *config) {
-  uint16_t ccr;
-
-  return ccr;
+  return I2C_OK;
 }
 
 i2c_status_t i2c_init(I2C_TypeDef *i2c, const i2c_configuration_t *config) {
@@ -28,12 +25,20 @@ i2c_status_t i2c_init(I2C_TypeDef *i2c, const i2c_configuration_t *config) {
     return I2C_INVALID_ARGS;
   }
 
+  // Peripheral FREQ Configuration
+  if (config->pclk_mhz < 2UL || config->pclk_mhz > 50UL) {
+    return I2C_INVALID_ARGS;
+  }
+  i2c->CR2 &= ~(I2C_CR2_FREQ);
+  i2c->CR2 |= (config->pclk_mhz << I2C_CR2_FREQ_POS);
+
   // Clock Configuration
-  
-  
+
   // Enable Peripheral
   i2c->CR1 &= ~(I2C_CR1_PE);
   i2c->CR1 |= I2C_CR1_PE;
+
+  return I2C_OK;
 }
 
 i2c_status_t i2c_write(I2C_TypeDef *i2c, uint8_t *buf, const size_t len) {}
