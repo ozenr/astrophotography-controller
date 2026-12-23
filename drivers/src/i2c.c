@@ -6,6 +6,32 @@ static i2c_status_t calculate_ccr(uint32_t *ccr,
     return I2C_INVALID_ARGS;
   }
 
+  // f = 1/t, thus t = 1/f
+  // CCR = (1/2 * t_scl) / tpclk_1
+  // CCR = 1/(2 * f_scl) / (1 / fpclk_1)
+  // CCR = (fpclk_1 / 2 * f_scl)
+  // CCR = (fpclk_1 / 2 * f_scl)
+  // CCR = (fpclk_1 / 200 KHz)
+  // CCR = (fpclk_1 * 5)
+
+  // Calculate CCR Based On I2C Modes
+  switch(config->clk_mode) {
+    case I2C_SM:
+      *ccr = config->pclk_mhz * 5; // see above for how
+      break;
+    case I2C_FM:
+      // Calculate Based on Duty Cycle
+      if (config->duty_cycle == I2C_DUTY_CYCLE_0) {
+
+      } else {
+
+      }
+
+      break;
+    default:
+      return I2C_INVALID_ARGS;
+  }
+
   return I2C_OK;
 }
 
