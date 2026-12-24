@@ -30,6 +30,7 @@ uint32_t isr_vector[] __attribute__((section(".isr_vector"))) = {
     INITIAL_SP,
     (uint32_t)&reset_handler,
     (uint32_t)&nmi_handler,
+    (uint32_t)&hard_fault_handler,
     (uint32_t)&mem_management_fault_handler,
     (uint32_t)&bus_fault_handler,
     (uint32_t)&usage_fault_handler,

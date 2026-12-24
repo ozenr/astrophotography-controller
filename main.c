@@ -7,25 +7,12 @@
 // STM32 Header
 #include "stm32f4xx.h"
 
-#define LED_PIN GPIO_ODR_OD5 // 5U GPIO_ODR_OD5 // pin 5
+#define UART_DBG_PIN GPIO_ODR_OD5 // 5U GPIO_ODR_OD5 // pin 5
 
 void clock_init(void);
 
-int main(void) {
-  clock_init();
-
-  const gpio_pin_t rx_pin = {GPIOA, 10U, GPIO_AF7};
-  const gpio_pin_t tx_pin = {GPIOA, 9U, GPIO_AF7};
-  const uart_config_t uart_cfg = {
-      tx_pin,         rx_pin,           84000000U,      false,
-      UART_BAUD_9600, UART_PARITY_NONE, UART_1_STOP_BIT};
-
-  // Initialize UART
-  uart_init(USART1, &uart_cfg);
-
-  uint8_t tx_buffer[] = "we up\r\n";
-
-  // Enable GPIOA Clock
+static void dbg_led(uint32_t pin) {
+// Enable GPIOA Clock
   RCC->AHB1ENR |= RCC_AHB1ENR_GPIOAEN;
 
   // Clear and Set GPIOA PIN 5
@@ -39,7 +26,34 @@ int main(void) {
 
   // Get Output
   while (1) {
-    GPIOA->ODR ^= LED_PIN;
+    GPIOA->ODR ^= pin;
+    for (uint32_t i = 0; i < 100000; ++i)
+      ;
+  }
+}
+
+int main(void) {
+  clock_init();
+
+  // UART CFG
+  const gpio_pin_t rx_pin = {GPIOA, 10U, GPIO_AF7};
+  const gpio_pin_t tx_pin = {GPIOA, 9U, GPIO_AF7};
+  const uart_config_t uart_cfg = {
+      tx_pin,         rx_pin,           84000000U,      false,
+      UART_BAUD_9600, UART_PARITY_NONE, UART_1_STOP_BIT};
+
+  // Initialize UART
+  if (uart_init(USART1, &uart_cfg) != UART_OK) {
+    dbg_led(UART_DBG_PIN);
+  }
+
+  // I2C CFG
+  const gpio_pin_t sda_pin = {GPIOB, 0U, GPIO_AF4};
+  const gpio_pin_t scl_pin = {GPIOB, 0U, GPIO_AF4};
+
+  // Main Loop
+  uint8_t tx_buffer[] = "we up\r\n";
+  while (1) {
     uart_write(USART1, tx_buffer, sizeof(tx_buffer) - 1);
     for (uint32_t i = 0; i < 1000000; ++i)
       ;
