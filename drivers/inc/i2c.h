@@ -21,9 +21,9 @@ typedef struct {
   gpio_pin_t scl;
   uint32_t pclk_mhz;
   i2c_clk_mode_t clk_mode;
-} i2c_configuration_t;
+} i2c_config_t;
 
-i2c_status_t i2c_init(I2C_TypeDef *i2c, const i2c_configuration_t *config);
+i2c_status_t i2c_init(I2C_TypeDef *i2c, const i2c_config_t *config);
 i2c_status_t i2c_write(I2C_TypeDef *i2c, uint8_t addr, uint8_t *buf, const size_t len);
 i2c_status_t i2c_read(I2C_TypeDef *i2c, uint8_t addr, uint8_t *buf, const size_t len);
 

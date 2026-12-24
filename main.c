@@ -3,6 +3,7 @@
 
 /* Drivers */
 #include "uart.h"
+#include "i2c.h"
 
 // STM32 Header
 #include "stm32f4xx.h"
@@ -48,8 +49,14 @@ int main(void) {
   }
 
   // I2C CFG
-  const gpio_pin_t sda_pin = {GPIOB, 0U, GPIO_AF4};
-  const gpio_pin_t scl_pin = {GPIOB, 0U, GPIO_AF4};
+  const gpio_pin_t sda_pin = {GPIOB, 6U, GPIO_AF4};
+  const gpio_pin_t scl_pin = {GPIOB, 7U, GPIO_AF4};
+  const i2c_config_t i2c_cfg = {
+    .sda = sda_pin,
+    .scl = scl_pin,
+    .clk_mode = I2C_SM,
+    .pclk_mhz = 42,
+  };
 
   // Main Loop
   uint8_t tx_buffer[] = "we up\r\n";

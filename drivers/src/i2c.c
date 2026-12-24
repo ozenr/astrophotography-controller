@@ -1,7 +1,7 @@
 #include "i2c.h"
 
 static i2c_status_t calculate_ccr_trise(uint32_t *ccr, uint32_t *trise,
-                                  const i2c_configuration_t *config) {
+                                  const i2c_config_t *config) {
   if (!ccr || !trise || !config) {
     return I2C_INVALID_ARGS;
   }
@@ -31,7 +31,7 @@ static i2c_status_t calculate_ccr_trise(uint32_t *ccr, uint32_t *trise,
   return I2C_OK;
 }
 
-i2c_status_t i2c_init(I2C_TypeDef *i2c, const i2c_configuration_t *config) {
+i2c_status_t i2c_init(I2C_TypeDef *i2c, const i2c_config_t *config) {
   if (!i2c || !config) {
     return I2C_INVALID_ARGS;
   }
@@ -58,6 +58,17 @@ i2c_status_t i2c_init(I2C_TypeDef *i2c, const i2c_configuration_t *config) {
     RCC->APB1ENR |= RCC_APB1ENR_I2C3EN;
   } else {
     return I2C_INVALID_ARGS;
+  }
+
+  // Initialize GPIO; SCL & SDA pins
+  if (gpio_init(config->sda.port, &i2c_pin_cfg, config->sda.pin) != GPIO_OK) {
+    return I2C_FAILED;
+  }
+
+  // reconfigure for SCL
+  i2c_pin_cfg.function_selection = config->scl.af;
+  if (gpio_init(config->scl.port, &i2c_pin_cfg, config->scl.pin) != GPIO_OK) {
+    return I2C_FAILED;
   }
 
   // Peripheral FREQ Configuration
@@ -92,6 +103,18 @@ i2c_status_t i2c_init(I2C_TypeDef *i2c, const i2c_configuration_t *config) {
   return I2C_OK;
 }
 
-i2c_status_t i2c_write(I2C_TypeDef *i2c, uint8_t *buf, const size_t len) {}
+i2c_status_t i2c_write(I2C_TypeDef *i2c, uint8_t addr, uint8_t *buf, const size_t len) {
+  if (!i2c || !buf) {
+    return I2C_INVALID_ARGS;
+  }
 
-i2c_status_t i2c_read(I2C_TypeDef *i2c, uint8_t *buf, const size_t len) {}
+  return I2C_OK;
+}
+
+i2c_status_t i2c_read(I2C_TypeDef *i2c, uint8_t addr, uint8_t *buf, const size_t len) {
+  if (!i2c || !buf) {
+    return I2C_INVALID_ARGS;
+  }
+  
+  return I2C_OK;
+}
