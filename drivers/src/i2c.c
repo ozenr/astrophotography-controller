@@ -188,10 +188,121 @@ i2c_status_t i2c_write(I2C_TypeDef *i2c, const uint8_t addr, const uint8_t *buf,
   return I2C_OK;
 }
 
-i2c_status_t i2c_read(I2C_TypeDef *i2c, uint8_t addr, uint8_t *buf, const size_t len) {
+i2c_status_t i2c_read(I2C_TypeDef *i2c, const uint8_t addr, uint8_t *buf, const size_t len) {
   if (!i2c || !buf) {
     return I2C_INVALID_ARGS;
   }
+
+  if (len == 0) {
+    return I2C_OK;
+  }
+
+  // Enable ACK and Clear POS
+  i2c->CR1 |= I2C_CR1_ACK;
+  i2c->CR1 &= ~(I2C_CR1_POS); // only set if len == 2
+
+  // I2C START Condition
+  i2c->CR1 &= ~(I2C_CR1_START);
+  i2c->CR1 |= I2C_CR1_START;
   
+  // Wait For Start Bit to Set From Hardware
+  while (!(i2c->SR1 & I2C_SR1_SB)) {
+    
+  }
+
+  // Write Address to DR First
+  i2c->DR = (uint8_t)((addr << 1) | 0x01U); // register address; insert 1 to LSB for READ
+
+  // Wait For ADDR Bit / Check For NACK
+  while (!(i2c->SR1 & (I2C_SR1_ADDR | I2C_SR1_AF))) {
+
+  }
+
+  // Check For NACK
+  if (nack_check(i2c) != I2C_OK) {
+    return I2C_FAILED;
+  }
+
+  // Receive Procedure For Single Byte
+  if (len == 1) {
+    i2c->CR1 &= ~(I2C_CR1_ACK);
+
+    // Clear ADDR Bit (SR1 & SR2 READ)
+    (void)i2c->SR1;
+    (void)i2c->SR2;
+
+    // Set Stop Condition
+    i2c->CR1 |= I2C_CR1_STOP;
+    while (!(i2c->SR1 & I2C_SR1_RXNE)) {
+
+    }
+
+    // Receive Single Byte
+    buf[0] = (uint8_t)i2c->DR;
+  
+  // Receive Procedure For 2 Bytes
+  } else if (len == 2) {
+    i2c->CR1 &= ~(I2C_CR1_ACK);
+    i2c->CR1 |= I2C_CR1_POS;
+
+    // Clear ADDR Bit (SR1 & SR2 READ)
+    (void)i2c->SR1;
+    (void)i2c->SR2;
+
+    // Wait for DATA1 in DR & DATA2 in Shift Register
+    while (!(i2c->SR1 & I2C_SR1_BTF)) {
+
+    }
+
+    // Set Stop Condition
+    i2c->CR1 |= I2C_CR1_STOP;
+
+    // Receive 2 Bytes
+    buf[0] = i2c->DR;
+    buf[1] = i2c->DR;
+  
+  // Receive Procedure For N > 2 bytes
+  } else {
+    // Clear ADDR Bit (SR1 & SR2 READ)
+    (void)i2c->SR1;
+    (void)i2c->SR2;
+
+    // Receive N-3 Bytes
+    for (size_t i = 0; i < len-3; ++i) { // -3: N-2 & -1 for indexing
+      // Wait for Shift Register To Be Filled / Check For NACK
+      while (!(i2c->SR1 & I2C_SR1_RXNE)) {
+
+      }
+
+      // Store Bit in Shift Register
+      *(buf + i) = (uint8_t)i2c->DR;
+    }
+
+    // Wait for DATA N-2 in DR & DATA N-1 in Shift Register
+    while (!(i2c->SR1 & I2C_SR1_BTF)) {
+
+    }
+
+    // Set NACK
+    i2c->CR1 &= ~(I2C_CR1_ACK);
+
+    // Receive N-2 Byte
+    buf[len-3] = (uint8_t)i2c->DR;
+
+    // Wait for DATA N-1 in DR & DATA N in Shift Register
+    while (!(i2c->SR1 & I2C_SR1_BTF)) {
+
+    }
+
+    // Set Stop Condition
+    i2c->CR1 |= I2C_CR1_STOP;
+
+    // Receive Last 2 Bytes
+    buf[len-2] = i2c->DR;
+    buf[len-1] = i2c->DR;
+  }
+
+  // Reset POS
+  i2c->CR1 &= ~I2C_CR1_POS;
   return I2C_OK;
 }
