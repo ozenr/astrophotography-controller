@@ -24,7 +24,7 @@ typedef struct {
 } i2c_config_t;
 
 i2c_status_t i2c_init(I2C_TypeDef *i2c, const i2c_config_t *config);
-i2c_status_t i2c_write(I2C_TypeDef *i2c, uint8_t addr, uint8_t *buf, const size_t len);
-i2c_status_t i2c_read(I2C_TypeDef *i2c, uint8_t addr, uint8_t *buf, const size_t len);
+i2c_status_t i2c_write(I2C_TypeDef *i2c, const uint8_t addr, const uint8_t *buf, const size_t len);
+i2c_status_t i2c_read(I2C_TypeDef *i2c, const uint8_t addr, uint8_t *buf, const size_t len);
 
 #endif

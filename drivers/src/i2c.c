@@ -28,11 +28,43 @@ static i2c_status_t calculate_ccr_trise(uint32_t *ccr, uint32_t *trise,
       return I2C_INVALID_ARGS;
   }
 
+  // Check If Within Bit Mask
+  if (*ccr > I2C_CCR_CCR || *trise > I2C_TRISE_TRISE) {
+    return I2C_INVALID_ARGS;
+  }
+
+
+  return I2C_OK;
+}
+
+// check for NACK
+static i2c_status_t nack_check(I2C_TypeDef *i2c) {
+  if (!i2c) {
+    return I2C_INVALID_ARGS;
+  }
+
+  if (i2c->SR1 & I2C_SR1_AF) {
+    i2c->SR1 &= ~I2C_SR1_AF;
+    i2c->CR1 |= I2C_CR1_STOP;
+    return I2C_FAILED;
+  }
+
   return I2C_OK;
 }
 
 i2c_status_t i2c_init(I2C_TypeDef *i2c, const i2c_config_t *config) {
   if (!i2c || !config) {
+    return I2C_INVALID_ARGS;
+  }
+
+  // Enable Specific Peripheral
+  if (i2c == I2C1) {
+    RCC->APB1ENR |= RCC_APB1ENR_I2C1EN;
+  } else if (i2c == I2C2) {
+    RCC->APB1ENR |= RCC_APB1ENR_I2C2EN;
+  } else if (i2c == I2C3) {
+    RCC->APB1ENR |= RCC_APB1ENR_I2C3EN;
+  } else {
     return I2C_INVALID_ARGS;
   }
 
@@ -46,19 +78,9 @@ i2c_status_t i2c_init(I2C_TypeDef *i2c, const i2c_config_t *config) {
   };
 
   // Reset I2C
+  i2c->CR1 &= ~(I2C_CR1_PE);
   i2c->CR1 |= I2C_CR1_SWRST;
   i2c->CR1 &= ~(I2C_CR1_SWRST);
-
-  // Enable Specific Peripheral
-  if (i2c == I2C1) {
-    RCC->APB1ENR |= RCC_APB1ENR_I2C1EN;
-  } else if (i2c == I2C2) {
-    RCC->APB1ENR |= RCC_APB1ENR_I2C2EN;
-  } else if (i2c == I2C3) {
-    RCC->APB1ENR |= RCC_APB1ENR_I2C3EN;
-  } else {
-    return I2C_INVALID_ARGS;
-  }
 
   // Initialize GPIO; SCL & SDA pins
   if (gpio_init(config->sda.port, &i2c_pin_cfg, config->sda.pin) != GPIO_OK) {
@@ -87,27 +109,82 @@ i2c_status_t i2c_init(I2C_TypeDef *i2c, const i2c_config_t *config) {
   }
 
   // CCR Configuration
-  i2c->CCR |= ccr;
+  i2c->CCR |= (ccr & I2C_CCR_CCR);
   i2c->CCR &= ~(I2C_CCR_FS);
   i2c->CCR |= (config->clk_mode << I2C_CCR_FS_Pos);
 
   // TRISE Configuration
-  i2c->TRISE |= trise;
+  i2c->TRISE |= (trise & I2C_TRISE_TRISE);
 
-  // Enable and Start I2C
-  i2c->CR1 &= ~(I2C_CR1_PE);
+  // Enable I2C
   i2c->CR1 |= I2C_CR1_PE;
-  i2c->CR1 &= ~(I2C_CR1_START);
-  i2c->CR1 |= I2C_CR1_START;
 
   return I2C_OK;
 }
 
-i2c_status_t i2c_write(I2C_TypeDef *i2c, uint8_t addr, uint8_t *buf, const size_t len) {
+i2c_status_t i2c_write(I2C_TypeDef *i2c, const uint8_t addr, const uint8_t *buf, const size_t len) {
   if (!i2c || !buf) {
     return I2C_INVALID_ARGS;
   }
 
+  if (len == 0) {
+    return I2C_OK;
+  }
+
+  // I2C START Condition
+  i2c->CR1 &= ~(I2C_CR1_START);
+  i2c->CR1 |= I2C_CR1_START;
+  
+  // Wait For Start Bit to Set From Hardware
+  while (!(i2c->SR1 & I2C_SR1_SB)) {
+    
+  }
+
+  // Write Address to DR First
+  i2c->DR = (uint8_t)(addr << 1); // register address; shift 1 to ensure LSB is RESET
+
+  // Wait For ADDR Bit / Check For NACK
+  while (!(i2c->SR1 & (I2C_SR1_ADDR | I2C_SR1_AF))) {
+
+  }
+
+  // Check For NACK
+  if (nack_check(i2c) != I2C_OK) {
+    return I2C_FAILED;
+  }
+
+  // Clear ADDR Bit (SR1 & SR2 READ)
+  (void)i2c->SR1;
+  (void)i2c->SR2;
+
+  // Transmit Data 
+  for (size_t i = 0; i < len; ++i) {
+    // Wait for Shift Register Empty / Check For NACK
+    while (!(i2c->SR1 & (I2C_SR1_TXE | I2C_SR1_AF))) {
+
+    }
+
+    // Check For NACK
+    if (nack_check(i2c) != I2C_OK) {
+      return I2C_FAILED;
+    }
+
+    // Store Bit in Shift Register
+    i2c->DR = *(buf + i);
+  }
+
+  // Wait for Byte Transfer to Finish
+  while (!(i2c->SR1 & (I2C_SR1_BTF | I2C_SR1_AF))) {
+
+  }
+
+  if (nack_check(i2c) != I2C_OK) {
+    return I2C_FAILED;
+  }
+
+  // I2C STOP Condition
+  i2c->CR1 &= ~(I2C_CR1_STOP);
+  i2c->CR1 |= I2C_CR1_STOP;
   return I2C_OK;
 }
 
