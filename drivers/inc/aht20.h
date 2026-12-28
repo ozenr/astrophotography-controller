@@ -1,12 +1,11 @@
 #ifndef AHT20_H
 #define AHT20_H
 
-// Standard Libaries
-#include <stdint.h>
-#include <stddef.h>
+/* */
 
-// I2C Driver
+// External Headers
 #include "i2c.h"
+#include "stm32f4xx.h"
 
 typedef enum {
   AHT20_OK,

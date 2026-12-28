@@ -4,6 +4,7 @@
 /* Drivers */
 #include "i2c.h"
 #include "uart.h"
+#include "systick.h"
 
 // STM32 Header
 #include "stm32f4xx.h"
@@ -33,8 +34,10 @@ static void dbg_led(uint32_t pin) {
   }
 }
 
+volatile uint32_t ticks;
 int main(void) {
   clock_init();
+  systick_init(84, 1);
 
   // UART CFG
   const gpio_pin_t rx_pin = {GPIOA, 10U, GPIO_AF7};
