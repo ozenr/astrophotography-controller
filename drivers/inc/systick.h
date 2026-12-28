@@ -3,7 +3,6 @@
 
 /* Standard Libraries */
 #include <stdint.h>
-#include <stddef.h>
 
 void systick_handler(void);
 void systick_init(uint32_t clk_freq_mhz, uint32_t tick_ms);
