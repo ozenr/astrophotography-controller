@@ -74,10 +74,11 @@ static aht20_status_t aht20_read(I2C_TypeDef *i2c, uint8_t *buf) {
     }
   }
 
-  // Get Six Bytes
-  if (i2c_read(i2c, DEVICE_ADDR, buf, sizeof(buf))) {
+  // Get Measurement Bytes
+  if (i2c_read(i2c, DEVICE_ADDR, buf, sizeof(buf)) != I2C_OK) {
     return AHT20_FAILED;
   }
+
   return AHT20_OK;
 }
 
@@ -121,18 +122,76 @@ aht20_status_t aht20_init(I2C_TypeDef *i2c) {
   return AHT20_OK;
 }
 
-aht20_status_t aht20_get_temp_C(I2C_TypeDef *i2c, uint8_t *temp) {
+aht20_status_t aht20_get_temp_C(I2C_TypeDef *i2c, float *temp) {
+  if (!i2c || !temp) {
+    return AHT20_FAILED;
+  }
 
+  // Get Raw Data Bytes
+  uint8_t data[7];
+  if (aht20_read(i2c, data) != AHT20_OK) {
+    return AHT20_FAILED;
+  }
+
+  // Calculate Temperature
+  // T(C) = (S_T/(2^20)) * (200-50)
+  uint32_t st = (((data[3] & 0x0FU) << 16U) | (data[4] << 12U) | (data[5] << 4U));
+  *temp = ((float)st/(float)(1U << 20U)) * (200.0f - 50.0f);
+  return AHT20_OK;
 }
 
-aht20_status_t aht20_get_temp_F(I2C_TypeDef *i2c, uint8_t *temp) {
+aht20_status_t aht20_get_humidity(I2C_TypeDef *i2c, float *humidity) {
+  if (!i2c || !humidity) {
+    return AHT20_FAILED;
+  }
 
+  // Get Raw Data Bytes
+  uint8_t data[7];
+  if (aht20_read(i2c, data) != AHT20_OK) {
+    return AHT20_FAILED;
+  }
+
+  // Calculate Humidity
+  // RH[%] = (S_RH/(2^20)) * 100%
+  uint32_t s_rh = ((data[1] << 16U) | (data[2] << 8U) | (data[3] & 0xF0U));
+  *humidity = ((float)s_rh/(float)(1U << 20U)) * 100.0f;
+  return AHT20_OK;
 }
 
-aht20_status_t aht20_get_humidity(I2C_TypeDef *i2c, uint8_t *temp) {
+aht20_status_t aht20_get_temp_humidity(I2C_TypeDef *i2c, float *temp, float *humidity) {
+  if (!i2c || ! temp || !humidity) {
+    return AHT20_FAILED;
+  }
 
+  // Get Raw Data Bytes
+  uint8_t data[7];
+  if (aht20_read(i2c, data) != AHT20_OK) {
+    return AHT20_FAILED;
+  }
+
+  // Calculate Temperature
+  // T(C) = (S_T/(2^20)) * (200-50)
+  uint32_t st = (((data[3] & 0x0FU) << 16U) | (data[4] << 12U) | (data[5] << 4U));
+  *temp = ((float)st/(float)(1U << 20U)) * (200.0f - 50.0f);
+
+  // Calculate Humidity
+  // RH[%] = (S_RH/(2^20)) * 100%
+  uint32_t s_rh = ((data[1] << 16U) | (data[2] << 8U) | (data[3] & 0xF0U));
+  *humidity = ((float)s_rh/(float)(1U << 20U)) * 100.0f;
+  return AHT20_OK;
 }
 
 aht20_status_t aht20_soft_reset(I2C_TypeDef *i2c) {
+  if (!i2c) {
+    return AHT20_FAILED;
+  }
 
+  // Write Software Reset Command
+  uint8_t soft_reset_cmd = 0xBAU;
+  if (i2c_write(i2c, DEVICE_ADDR, &soft_reset_cmd, 1U) != I2C_OK) {
+    return AHT20_FAILED;
+  }
+
+  delay_ms(20);
+  return AHT20_OK;
 }
