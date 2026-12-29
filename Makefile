@@ -9,7 +9,8 @@ LFLAGS := -T $(LINKER)
 TARGET := astro-mcu-stm32f401.elf
 COMMON_SRCS := startup_stm32f401re.c main.c \
 							vendor/CMSIS/Device/ST/STM32F4/Source/Templates/system_stm32f4xx.c \
-							drivers/src/uart.c drivers/src/i2c.c drivers/src/gpio.c drivers/src/systick.c
+							drivers/src/uart.c drivers/src/i2c.c drivers/src/gpio.c \
+							drivers/src/systick.c  drivers/src/delay.c drivers/src/aht20.c
 COMMON_OBJS := $(COMMON_SRCS:%.c=%.o)
 
 all: $(TARGET)

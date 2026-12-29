@@ -1,10 +1,7 @@
 #ifndef AHT20_H
 #define AHT20_H
 
-/* */
-
 // External Headers
-#include "i2c.h"
 #include "stm32f4xx.h"
 
 typedef enum {
@@ -15,5 +12,6 @@ typedef enum {
 } aht20_status_t;
 
 aht20_status_t aht20_init(I2C_TypeDef *i2c);
+aht20_status_t aht20_read(I2C_TypeDef *i2c, uint8_t *buf);
 
 #endif
