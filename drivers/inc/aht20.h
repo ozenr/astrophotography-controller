@@ -12,6 +12,9 @@ typedef enum {
 } aht20_status_t;
 
 aht20_status_t aht20_init(I2C_TypeDef *i2c);
-aht20_status_t aht20_read(I2C_TypeDef *i2c, uint8_t *buf);
+aht20_status_t aht20_get_temp_C(I2C_TypeDef *i2c, uint8_t *temp); // celsius
+aht20_status_t aht20_get_temp_F(I2C_TypeDef *i2c, uint8_t *temp); // fahrenheit
+aht20_status_t aht20_get_humidity(I2C_TypeDef *i2c, uint8_t *temp);
+aht20_status_t aht20_soft_reset(I2C_TypeDef *i2c);
 
 #endif
