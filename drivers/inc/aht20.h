@@ -6,9 +6,10 @@
 
 typedef enum {
   AHT20_OK,
+  AHT20_I2C_FAILED,
   AHT20_FAILED,
   AHT20_INVALID_ARGS,
-  AHT20_BUSY
+  AHT20_TIMEDOUT
 } aht20_status_t;
 
 aht20_status_t aht20_init(I2C_TypeDef *i2c);
