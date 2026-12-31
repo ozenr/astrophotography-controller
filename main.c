@@ -2,9 +2,11 @@
 #include <stdint.h>
 
 /* Drivers */
+#include "aht20.h"
+#include "delay.h"
 #include "i2c.h"
-#include "uart.h"
 #include "systick.h"
+#include "uart.h"
 
 // STM32 Header
 #include "stm32f4xx.h"
@@ -66,14 +68,23 @@ int main(void) {
     dbg_led(DBG_PIN);
   }
 
+  // Initialize AHT20
+  if (aht20_init(I2C1) != AHT20_OK) {
+    dbg_led(DBG_PIN);
+  }
+
   // Main Loop
   uint8_t la_dummy_addr = 0x67;
-  uint8_t buffer[7] = {0xAAU, 0xBBU, 0xCCU, 0xDDU, 0xEEU, 0xFFU, 0x1U};
+  // uint8_t buffer[7] = {0xAAU, 0xBBU, 0xCCU, 0xDDU, 0xEEU, 0xFFU, 0x1U};
+  float temp = 0.0f;
   while (1) {
     // uart_write(USART1, tx_buffer, sizeof(tx_buffer) - 1);
-    (void)i2c_write(I2C1, la_dummy_addr, buffer, 7U);
-    for (uint32_t i = 0; i < 1000000; ++i)
-      ;
+    // (void)i2c_write(I2C1, la_dummy_addr, buffer, 7U);
+    if (aht20_get_temp_C(I2C1, &temp) != AHT20_OK) {
+      dbg_led(DBG_PIN);
+    }
+
+    delay_ms(1000);
   }
 
   return 0;

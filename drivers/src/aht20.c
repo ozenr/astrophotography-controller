@@ -2,12 +2,12 @@
 #include "aht20.h"
 
 /* Standard Libraries */
-#include <stdint.h>
 #include <stddef.h>
+#include <stdint.h>
 
 /* External Headers */
-#include "i2c.h"
 #include "delay.h"
+#include "i2c.h"
 
 /* Commands / Addresses */
 #define DEVICE_ADDR 0x38U
@@ -27,8 +27,10 @@
 #define MEASURE_BUSY_Msk (0x1UL << MEASURE_BUSY_Pos)
 
 /* Command Sequences */
-static const uint8_t init_seq[3U] = {INIT_CMD, INIT_CMD_Param1, INIT_CMD_Param2};
-static const uint8_t measure_seq[3U] = {MEASUREMENT_CMD, MEASUREMENT_CMD_Param1, MEASUREMENT_CMD_Param2};
+static const uint8_t init_seq[3U] = {INIT_CMD, INIT_CMD_Param1,
+                                     INIT_CMD_Param2};
+static const uint8_t measure_seq[3U] = {MEASUREMENT_CMD, MEASUREMENT_CMD_Param1,
+                                        MEASUREMENT_CMD_Param2};
 
 /********************* Helpers Start *********************/
 static aht20_status_t get_status(I2C_TypeDef *i2c, uint8_t *word) {
@@ -54,16 +56,19 @@ static aht20_status_t aht20_read(I2C_TypeDef *i2c, uint8_t *buf) {
     return AHT20_INVALID_ARGS;
   }
 
+  // Get Current Status
+
   // Send Measurement Command
   size_t measure_attempts = 0;
   uint8_t status_word = 0x00;
-  while (status_word & MEASURE_BUSY_Msk) {
+  while (!(status_word & MEASURE_BUSY_Msk)) {
     if (measure_attempts == 5) {
       return AHT20_TIMEDOUT;
     }
 
     // Send Measurement Sequence
-    if (i2c_write(i2c, DEVICE_ADDR, measure_seq, sizeof(measure_seq)) != I2C_OK) {
+    if (i2c_write(i2c, DEVICE_ADDR, measure_seq, sizeof(measure_seq)) !=
+        I2C_OK) {
       return AHT20_I2C_FAILED;
     }
     delay_ms(80);
@@ -72,6 +77,8 @@ static aht20_status_t aht20_read(I2C_TypeDef *i2c, uint8_t *buf) {
     if (get_status(i2c, &status_word) != AHT20_OK) {
       return AHT20_FAILED;
     }
+
+    measure_attempts++;
   }
 
   // Get Measurement Bytes
@@ -139,8 +146,9 @@ aht20_status_t aht20_get_temp_C(I2C_TypeDef *i2c, float *temp) {
 
   // Calculate Temperature
   // T(C) = (S_T/(2^20)) * (200-50)
-  uint32_t st = (((data[3] & 0x0FU) << 16U) | (data[4] << 12U) | (data[5] << 4U));
-  *temp = ((float)st/(float)(1U << 20U)) * (200.0f - 50.0f);
+  uint32_t st =
+      (((data[3] & 0x0FU) << 16U) | (data[4] << 12U) | (data[5] << 4U));
+  *temp = ((float)st / (float)(1U << 20U)) * (200.0f - 50.0f);
   return AHT20_OK;
 }
 
@@ -158,12 +166,13 @@ aht20_status_t aht20_get_humidity(I2C_TypeDef *i2c, float *humidity) {
   // Calculate Humidity
   // RH[%] = (S_RH/(2^20)) * 100%
   uint32_t s_rh = ((data[1] << 16U) | (data[2] << 8U) | (data[3] & 0xF0U));
-  *humidity = ((float)s_rh/(float)(1U << 20U)) * 100.0f;
+  *humidity = ((float)s_rh / (float)(1U << 20U)) * 100.0f;
   return AHT20_OK;
 }
 
-aht20_status_t aht20_get_temp_humidity(I2C_TypeDef *i2c, float *temp, float *humidity) {
-  if (!i2c || ! temp || !humidity) {
+aht20_status_t aht20_get_temp_humidity(I2C_TypeDef *i2c, float *temp,
+                                       float *humidity) {
+  if (!i2c || !temp || !humidity) {
     return AHT20_INVALID_ARGS;
   }
 
@@ -175,13 +184,14 @@ aht20_status_t aht20_get_temp_humidity(I2C_TypeDef *i2c, float *temp, float *hum
 
   // Calculate Temperature
   // T(C) = (S_T/(2^20)) * (200-50)
-  uint32_t st = (((data[3] & 0x0FU) << 16U) | (data[4] << 12U) | (data[5] << 4U));
-  *temp = ((float)st/(float)(1U << 20U)) * (200.0f - 50.0f);
+  uint32_t st =
+      (((data[3] & 0x0FU) << 16U) | (data[4] << 12U) | (data[5] << 4U));
+  *temp = ((float)st / (float)(1U << 20U)) * (200.0f - 50.0f);
 
   // Calculate Humidity
   // RH[%] = (S_RH/(2^20)) * 100%
   uint32_t s_rh = ((data[1] << 16U) | (data[2] << 8U) | (data[3] & 0xF0U));
-  *humidity = ((float)s_rh/(float)(1U << 20U)) * 100.0f;
+  *humidity = ((float)s_rh / (float)(1U << 20U)) * 100.0f;
   return AHT20_OK;
 }
 

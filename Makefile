@@ -1,6 +1,6 @@
 # ARM Cross-Compiler Flags
 CC := arm-none-eabi-gcc
-AFLAGS := -mcpu=cortex-m4 -mthumb -nostdlib -mfpu=fpv4-sp-d16 -mfloat-abi=hard
+AFLAGS := -mcpu=cortex-m4 -mthumb -nostdlib -mfpu=fpv4-sp-d16 -mfloat-abi=hard -g
 CPPFLAGS := -DSTM32F401xE -Ivendor/CMSIS/Core/Include \
 						-Ivendor/CMSIS/Device/ST/STM32F4/Include -Idrivers/inc/
 
