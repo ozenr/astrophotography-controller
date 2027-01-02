@@ -23,23 +23,25 @@ static void dbg_led(uint32_t pin) {
   GPIOA->MODER &= ~GPIO_MODER_MODER5;
   GPIOA->MODER |= GPIO_MODER_MODER5_0;
 
-  // do two dummy reads for stm32f4 errata
-  volatile uint32_t dummy_read;
-  dummy_read = RCC->AHB1ENR;
-  dummy_read = RCC->AHB1ENR;
-
   // Get Output
-  while (1) {
+  int ms = 0;
+  while (ms < 5000) {
     GPIOA->ODR ^= pin;
-    for (uint32_t i = 0; i < 100000; ++i)
-      ;
+    ms++;
+    delay_ms(1);
   }
 }
 
 volatile uint32_t ticks;
 int main(void) {
   clock_init();
-  systick_init(84, 1);
+  
+  // do two dummy reads for stm32f4 errata
+  volatile uint32_t dummy_read;
+  (void)(dummy_read = RCC->AHB1ENR);
+  (void)(dummy_read = RCC->AHB1ENR);
+
+  systick_init(84U, 1U);
 
   // UART CFG
   const gpio_pin_t rx_pin = {GPIOA, 10U, GPIO_AF7};
@@ -104,6 +106,7 @@ void clock_init() {
   // Configure Flash Controller to Integrate Latency
   //  caused by increasing frequency of system clock
   //  60 < HCLK <= 84 -> for 2.7V - 3.6V according to STM32 reference manual
+  FLASH->ACR &= ~FLASH_ACR_LATENCY;
   FLASH->ACR |= FLASH_ACR_LATENCY_2WS;
 
   // Configure PLL with HSE
