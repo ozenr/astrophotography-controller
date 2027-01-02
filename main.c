@@ -32,10 +32,9 @@ static void dbg_led(uint32_t pin) {
   }
 }
 
-volatile uint32_t ticks;
 int main(void) {
   clock_init();
-  
+
   // do two dummy reads for stm32f4 errata
   volatile uint32_t dummy_read;
   (void)(dummy_read = RCC->AHB1ENR);
